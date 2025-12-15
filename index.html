@@ -1,0 +1,924 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Heart, Activity, Users, Award, Map, ArrowRight, CheckCircle, Brain, Baby, 
+  Stethoscope, GraduationCap, Syringe, ChevronRight, Info, RefreshCw, BookOpen, 
+  DollarSign, Star, Shield, Clock, Zap, Type, TrendingUp, Globe, Menu, X, 
+  Sparkles, Target, Briefcase, MessageCircle, Lightbulb, Quote, Send, ThumbsUp, 
+  MessageSquare, Smile, Sun, MapPin, Calendar, Check, LayoutGrid, Home
+} from 'lucide-react';
+
+// --- THEME SYSTEM (Medical Standard - Professional & Clean) ---
+const THEME = {
+  bg: '#F8FAFC', // Slate 50 - Nền sạch
+  primary: '#0EA5E9', // Sky 500 - Màu xanh y tế chủ đạo
+  secondary: '#0F766E', // Teal 700 - Màu xanh scrubs phẫu thuật (đậm đà)
+  accent: '#F43F5E', // Rose 500 - Điểm nhấn (Cấp cứu/Tim mạch)
+  glassCard: 'bg-white border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]', // Card phẳng, bóng nhẹ, hiện đại
+  glassDark: 'bg-slate-900/95 backdrop-blur-xl border border-slate-700/50 shadow-2xl',
+  textGradient: 'bg-clip-text text-transparent bg-gradient-to-r from-teal-700 to-sky-600',
+};
+
+// --- DATA & IMAGES ---
+const CAREER_STAGES = [
+  {
+    id: 1,
+    title: "Giai đoạn Đào tạo",
+    role: "Sinh viên Điều dưỡng",
+    salary: "N/A",
+    icon: GraduationCap,
+    image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=1000",
+    description: "Xây dựng nền tảng y học & tư duy lâm sàng.",
+    practiceDuration: "1800+ giờ thực tập",
+    color: "from-sky-500 to-blue-600",
+    content: {
+      reality: "Lịch học dày đặc, thi cử căng thẳng. Áp lực tâm lý khi lần đầu tiếp xúc bệnh nhân thật và môi trường bệnh viện.",
+      skills: ["Giải phẫu, Sinh lý học", "Quy trình điều dưỡng (5 bước)", "Kỹ năng giao tiếp cơ bản", "Sơ cứu & CPR"],
+      certs: ["Bằng Cử nhân/Cao đẳng Điều dưỡng", "Chứng chỉ Ngoại ngữ & Tin học", "Chứng chỉ GDQP"],
+      advice: "Đừng chỉ học lý thuyết. Hãy chủ động xin kiến tập thêm. Tiếng Anh chuyên ngành là vũ khí bí mật để đọc tài liệu nước ngoài."
+    }
+  },
+  {
+    id: 2,
+    title: "Mới ra trường (0-2 năm)",
+    role: "Điều dưỡng Thực hành",
+    salary: "8 - 12 Triệu",
+    icon: Syringe,
+    image: "https://images.unsplash.com/photo-1584515933487-9bdb75f77f1e?auto=format&fit=crop&q=80&w=1000",
+    description: "Thực hành có giám sát để lấy Chứng chỉ hành nghề.",
+    practiceDuration: "9 tháng thực hành",
+    color: "from-teal-500 to-emerald-600",
+    content: {
+      reality: "Cú sốc thực tế: Áp lực thời gian, quá tải bệnh nhân. Nguy cơ sai sót chuyên môn cao nếu mất tập trung.",
+      skills: ["Thành thạo lấy ven khó", "Quản lý thuốc an toàn", "Kiểm soát nhiễm khuẩn", "Sử dụng phần mềm bệnh viện (HIS)"],
+      certs: ["Chứng chỉ hành nghề (CCHN)", "An toàn tiêm chủng", "Chứng chỉ KSNK cơ bản"],
+      advice: "Đây là giai đoạn 'Sống sót'. Hãy tìm một Mentor giỏi. Luôn mang theo sổ tay để ghi chép y lệnh và kinh nghiệm."
+    }
+  },
+  {
+    id: 3,
+    title: "Vững tay nghề (2-5 năm)",
+    role: "Điều dưỡng viên chính",
+    salary: "12 - 18 Triệu",
+    icon: Stethoscope,
+    image: "https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=1000",
+    description: "Trụ cột ca trực & Định hình chuyên khoa sâu.",
+    practiceDuration: "CME 48 tiết/2 năm",
+    color: "from-indigo-500 to-purple-600",
+    content: {
+      reality: "Phụ trách các ca bệnh nặng. Bắt đầu hướng dẫn sinh viên thực tập. Tham gia nghiên cứu khoa học cấp cơ sở.",
+      skills: ["Vận hành máy thở/lọc máu", "Chăm sóc vết thương nâng cao", "Mentoring & Coaching", "Tư duy phản biện"],
+      certs: ["Chứng chỉ chuyên khoa (ICU, Ngoại, Nhi)", "CKI hoặc Thạc sĩ", "Chứng chỉ Sư phạm y học"],
+      advice: "Đừng dậm chân tại chỗ. Đây là lúc quyết định con đường chuyên sâu (Clinical Expert) hay Quản lý."
+    }
+  },
+  {
+    id: 4,
+    title: "Quản lý (5-10 năm)",
+    role: "Điều dưỡng Trưởng nhóm",
+    salary: "18 - 25 Triệu",
+    icon: Star,
+    image: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&q=80&w=1000",
+    description: "Lãnh đạo cấp trung & Quản lý chất lượng.",
+    practiceDuration: "Khóa Quản lý ĐD",
+    color: "from-orange-500 to-amber-600",
+    content: {
+      reality: "Ít làm thủ thuật trực tiếp, chuyển sang điều phối nhân lực, giải quyết khiếu nại và quản lý vật tư tiêu hao.",
+      skills: ["Quản lý nhân sự & Xếp lịch trực", "Lãnh đạo nhóm", "Xây dựng quy trình chuẩn (SOP)", "Quản lý rủi ro"],
+      certs: ["CKI/Thạc sĩ", "Chứng chỉ Quản lý Điều dưỡng", "Quản lý chất lượng bệnh viện"],
+      advice: "Kỹ năng mềm quyết định 80% thành công. Hãy học cách 'đắc nhân tâm' và tư duy hệ thống."
+    }
+  },
+  {
+    id: 5,
+    title: "Lãnh đạo cấp cao",
+    role: "Trưởng phòng / Trưởng khoa",
+    salary: "25 - 40+ Triệu",
+    icon: Award,
+    image: "https://images.unsplash.com/photo-1576091160550-2187d80aeff2?auto=format&fit=crop&q=80&w=1000",
+    description: "Hoạch định chiến lược hệ thống điều dưỡng.",
+    practiceDuration: "Luận án CKII/Tiến sĩ",
+    color: "from-rose-600 to-red-700",
+    content: {
+      reality: "Đối ngoại cấp cao, chịu trách nhiệm pháp lý cao nhất của hệ thống điều dưỡng. Tham gia hoạch định chính sách.",
+      skills: ["Hoạch định chiến lược", "Quản lý ngân sách lớn", "Đại diện bệnh viện", "Nghiên cứu khoa học cấp cao"],
+      certs: ["CKII hoặc Tiến sĩ Điều dưỡng", "Lý luận chính trị cao cấp"],
+      advice: "Giữ vững đạo đức nghề nghiệp. Bạn là người bảo vệ quyền lợi cho cả đội ngũ điều dưỡng và bệnh nhân."
+    }
+  }
+];
+
+const SPECIALTIES = {
+  ICU: { 
+    id: "ICU", salaryRange: "15 - 22 Triệu", title: "Hồi sức Cấp cứu (ICU)", 
+    tagline: "Chiến binh nơi lằn ranh sinh tử", 
+    desc: "Nơi giành giật sự sống từng giây. Đòi hỏi tốc độ, kiến thức sâu về sinh lý bệnh, và khả năng vận hành thiết bị hỗ trợ sự sống phức tạp.", 
+    traits: ["Thần kinh thép", "Phản xạ nhanh", "Chi tiết", "Chịu áp lực cao"], 
+    path: ["CCHN", "ACLS (Hồi sức tim phổi nâng cao)", "Lọc máu liên tục"], 
+    icon: Activity, 
+    image: "https://images.unsplash.com/photo-1516574187841-69301976e499?auto=format&fit=crop&q=80&w=1000",
+    color: "text-rose-600 bg-rose-50 border-rose-200" 
+  },
+  NHI: { 
+    id: "NHI", salaryRange: "12 - 18 Triệu", title: "Điều dưỡng Nhi khoa", 
+    tagline: "Thiên thần chăm sóc mầm non", 
+    desc: "Chăm sóc trẻ em từ sơ sinh đến vị thành niên. Kỹ thuật khó do bệnh nhân nhỏ, mạch máu bé, cần sự kiên nhẫn và tâm lý vững vàng với người nhà.", 
+    traits: ["Yêu trẻ", "Kiên nhẫn", "Khéo léo", "Giao tiếp tốt"], 
+    path: ["CCHN", "Chăm sóc Nhi khoa", "PALS (Hồi sức nhi)"], 
+    icon: Baby, 
+    image: "https://images.unsplash.com/photo-1632052998634-1181518b5b57?auto=format&fit=crop&q=80&w=1000",
+    color: "text-sky-600 bg-sky-50 border-sky-200" 
+  },
+  NGOAI_KHOA: { 
+    id: "NGOAI_KHOA", salaryRange: "14 - 20 Triệu", title: "Điều dưỡng Ngoại khoa", 
+    tagline: "Sự chính xác tuyệt đối", 
+    desc: "Phối hợp với phẫu thuật viên trong phòng mổ hoặc chăm sóc hậu phẫu. Yêu cầu kỷ luật vô khuẩn tuyệt đối, sức bền tốt để đứng mổ nhiều giờ.", 
+    traits: ["Tỉ mỉ", "Sức khỏe tốt", "Kỷ luật thép", "Tập trung cao độ"], 
+    path: ["CCHN", "Dụng cụ phòng mổ", "Kiểm soát nhiễm khuẩn"], 
+    icon: Syringe, 
+    image: "https://images.unsplash.com/photo-1551601651-2a85554613d3?auto=format&fit=crop&q=80&w=1000",
+    color: "text-teal-700 bg-teal-50 border-teal-200" 
+  },
+  QUAN_LY: { 
+    id: "QUAN_LY", salaryRange: "20 - 35+ Triệu", title: "Quản trị Điều dưỡng", 
+    tagline: "Nhạc trưởng hệ thống", 
+    desc: "Không trực tiếp chăm sóc bệnh nhân mà tập trung vào vận hành hệ thống: nhân sự, vật tư, xây dựng quy trình và chiến lược phát triển.", 
+    traits: ["Tư duy hệ thống", "Lãnh đạo", "Thuyết phục", "Quyết đoán"], 
+    path: ["CKI Quản lý", "Thạc sĩ Quản lý bệnh viện", "Leadership"], 
+    icon: Users, 
+    image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=1000",
+    color: "text-indigo-700 bg-indigo-50 border-indigo-200" 
+  },
+  LAO_KHOA: { 
+    id: "LAO_KHOA", salaryRange: "15 - 25 Triệu", title: "Lão khoa & Giảm nhẹ", 
+    tagline: "Bạn tâm giao tuổi già", 
+    desc: "Chăm sóc toàn diện người cao tuổi, phục hồi chức năng và hỗ trợ tâm lý cuối đời. Ngành đang 'khát' nhân lực tại các nước phát triển.", 
+    traits: ["Trắc ẩn", "Kiên nhẫn", "Điềm đạm", "Nhân văn"], 
+    path: ["CCHN", "Chăm sóc giảm nhẹ", "Phục hồi chức năng"], 
+    icon: Heart, 
+    image: "https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&q=80&w=1000",
+    color: "text-orange-600 bg-orange-50 border-orange-200" 
+  },
+  CONG_DONG: { 
+    id: "CONG_DONG", salaryRange: "10 - 15 Triệu", title: "Y tế Công cộng", 
+    tagline: "Người gác cổng cộng đồng", 
+    desc: "Làm việc ngoài bệnh viện: trạm y tế, trường học, doanh nghiệp. Tập trung vào giáo dục sức khỏe, tiêm chủng và phòng bệnh.", 
+    traits: ["Hướng ngoại", "Năng động", "Truyền thông", "Thích di chuyển"], 
+    path: ["CCHN", "Y tế học đường", "Kỹ năng thuyết trình"], 
+    icon: Map, 
+    image: "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&q=80&w=1000",
+    color: "text-green-700 bg-green-50 border-green-200" 
+  },
+  KSNK: { 
+    id: "KSNK", salaryRange: "12 - 18 Triệu", title: "Kiểm soát nhiễm khuẩn", 
+    tagline: "Lá chắn vô hình", 
+    desc: "Đảm bảo môi trường bệnh viện an toàn, giám sát quy trình vô khuẩn, xử lý chất thải. Công việc thầm lặng nhưng cực kỳ quan trọng.", 
+    traits: ["Nguyên tắc", "Chi tiết", "Khoa học", "Thích số liệu"], 
+    path: ["CCHN", "KSNK nâng cao", "Quản lý chất thải y tế"], 
+    icon: Shield, 
+    image: "https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?auto=format&fit=crop&q=80&w=1000",
+    color: "text-slate-700 bg-slate-100 border-slate-300" 
+  },
+  NOI_KHOA: { 
+    id: "NOI_KHOA", salaryRange: "12 - 17 Triệu", title: "Nội khoa Tổng quát", 
+    tagline: "Sự bền bỉ thầm lặng", 
+    desc: "Theo dõi diễn biến bệnh lý mạn tính, thực hiện y lệnh thuốc, giáo dục người bệnh tuân thủ điều trị lâu dài.", 
+    traits: ["Cẩn thận", "Quan sát", "Ôn hòa", "Bền bỉ"], 
+    path: ["CCHN", "Nội tiết/Tim mạch", "Tư vấn dinh dưỡng"], 
+    icon: Stethoscope, 
+    image: "https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?auto=format&fit=crop&q=80&w=1000",
+    color: "text-cyan-700 bg-cyan-50 border-cyan-200" 
+  },
+};
+
+const QUIZ_DATA = [
+  { id: 1, question: "Môi trường làm việc lý tưởng của bạn?", options: [
+    { text: "Căng thẳng, nhanh, giành giật sự sống từng giây.", type: "ICU" },
+    { text: "Có tổ chức, quản lý con người và quy trình.", type: "QUAN_LY" },
+    { text: "Tiếp xúc cộng đồng, thoải mái, ít gò bó.", type: "CONG_DONG" },
+    { text: "Yên tĩnh, tuân thủ quy trình chuẩn xác tuyệt đối.", type: "KSNK" },
+  ]},
+  { id: 2, question: "Khi gặp ca bệnh khó, bạn thường:", options: [
+    { text: "Tìm tòi máy móc, công nghệ mới để can thiệp.", type: "ICU" },
+    { text: "Dỗ dành, trấn an tâm lý bệnh nhân.", type: "NHI" },
+    { text: "Kiểm tra lại toàn bộ quy trình vô khuẩn.", type: "KSNK" },
+    { text: "Kiên nhẫn theo dõi từng chỉ số nhỏ thay đổi.", type: "NOI_KHOA" },
+  ]},
+  { id: 3, question: "Bạn thích làm việc với đối tượng nào?", options: [
+    { text: "Dụng cụ phẫu thuật và ê-kíp bác sĩ.", type: "NGOAI_KHOA" },
+    { text: "Người cao tuổi, cần sự lắng nghe.", type: "LAO_KHOA" },
+    { text: "Trẻ em, dù chúng hay khóc.", type: "NHI" },
+    { text: "Các con số, báo cáo và nhân sự.", type: "QUAN_LY" },
+  ]},
+  { id: 4, question: "Điểm mạnh nhất của bạn?", options: [
+    { text: "Sức khỏe tốt, tay nghề khéo léo.", type: "NGOAI_KHOA" },
+    { text: "Sự thấu cảm sâu sắc.", type: "LAO_KHOA" },
+    { text: "Phản xạ cực nhanh.", type: "ICU" },
+    { text: "Tư duy logic và bao quát.", type: "QUAN_LY" },
+  ]},
+  { id: 5, question: "Giá trị bạn theo đuổi?", options: [
+    { text: "Sự an toàn tuyệt đối.", type: "KSNK" },
+    { text: "Nụ cười của trẻ thơ.", type: "NHI" },
+    { text: "Sự hồi phục lâu dài.", type: "NOI_KHOA" },
+    { text: "Chiến thắng tử thần.", type: "ICU" },
+  ]},
+];
+
+const ADVISOR_OPTIONS = {
+  levels: [ { id: 'student', label: 'Sinh viên' }, { id: 'new_grad', label: 'Mới ra trường' }, { id: 'junior', label: 'Đã đi làm (1-3 năm)' }, { id: 'senior', label: 'Kinh nghiệm (>5 năm)' } ],
+  goals: [ { id: 'clinical_expert', label: 'Chuyên gia Lâm sàng' }, { id: 'management', label: 'Quản lý / ĐD Trưởng' }, { id: 'abroad', label: 'Xuất khẩu lao động' }, { id: 'teaching', label: 'Giảng viên' } ],
+  strengths: [ { id: 'skill', label: 'Tay nghề thủ thuật' }, { id: 'language', label: 'Ngoại ngữ' }, { id: 'communication', label: 'Giao tiếp & Tâm lý' }, { id: 'tech', label: 'Công nghệ' } ]
+};
+
+const ADVISOR_LOGIC = {
+  'default': { advice: "Hãy tập trung vào thế mạnh cốt lõi. Sự kiên trì và cập nhật kiến thức liên tục (CME) là chìa khóa.", scenario: "Bệnh nhân phàn nàn vô lý.", scenarioOptions: ["Giải thích ngay.", "Lắng nghe & Đồng cảm.", "Mời bảo vệ."], scenarioCorrect: 1, scenarioExplain: "Đồng cảm luôn là bước đầu tiên để hạ nhiệt căng thẳng." },
+  'student_clinical_expert': { advice: "Đừng chỉ học vẹt. Hãy xin đi kiến tập tại ICU/Cấp cứu ngay. Giải phẫu sinh lý là gốc rễ của mọi can thiệp lâm sàng.", scenario: "Đàn anh làm sai quy trình vô khuẩn.", scenarioOptions: ["Báo cáo ngay.", "Nhắc nhẹ/Hỏi lại sau.", "Im lặng."], scenarioCorrect: 1, scenarioExplain: "Tế nhị hỏi lại sau giúp bạn học hỏi mà không gây xung đột tại hiện trường." },
+  'junior_abroad': { advice: "Cơ hội vàng! Hãy cày tiếng Đức/Anh (B2/IELTS 6.0) ngay. Đừng để vướng bận gia đình níu chân lúc này.", scenario: "Đi Đức lương cao nhưng phải học lại từ đầu.", scenarioOptions: ["Đi ngay.", "Ở lại cho ổn định.", "Đi học tiếng trước."], scenarioCorrect: 2, scenarioExplain: "Chuẩn bị kỹ năng ngôn ngữ là quan trọng nhất trước khi quyết định." },
+};
+
+// --- COMPONENTS VIP ---
+
+// 1. Subtle Background Pattern (Medical Clean)
+const BackgroundPattern = () => (
+  <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10 bg-slate-50">
+     <div className="absolute inset-0 opacity-[0.03]" style={{backgroundImage: 'radial-gradient(#0EA5E9 1px, transparent 1px)', backgroundSize: '30px 30px'}}></div>
+     <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-sky-100 rounded-full mix-blend-multiply filter blur-[120px] opacity-60"></div>
+     <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-teal-100 rounded-full mix-blend-multiply filter blur-[100px] opacity-60"></div>
+  </div>
+);
+
+// 2. Glass Card
+const GlassCard = ({ children, className = "", hoverEffect = true, onClick }) => (
+  <div 
+    onClick={onClick}
+    className={`${THEME.glassCard} rounded-xl p-6 transition-all duration-300 ${hoverEffect ? 'hover:-translate-y-1 hover:shadow-lg hover:border-sky-200' : ''} ${className}`}
+  >
+    {children}
+  </div>
+);
+
+// 3. Main App Component
+export default function NursingCareerAppVIP() {
+  const [activeTab, setActiveTab] = useState('home');
+  const [quizAnswers, setQuizAnswers] = useState({});
+  const [quizResult, setQuizResult] = useState(null);
+  const [selectedStage, setSelectedStage] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+   
+  // Advisor State
+  const [advisorData, setAdvisorData] = useState({ level: '', goal: '', strength: '' });
+  const [advisorResult, setAdvisorResult] = useState(null);
+  const [advisorLoading, setAdvisorLoading] = useState(false);
+  const [scenarioAnswer, setScenarioAnswer] = useState(null);
+
+  // Confession State
+  const [confessions, setConfessions] = useState([
+    { id: 1, author: "ĐD Hồi sức", content: "Đêm trực giao thừa, tiếng máy monitor thay tiếng pháo. Cứu sống ca ngừng tuần hoàn xong, nhìn nhau cười mà nước mắt chảy. Nghề này bạc, nhưng thiêng liêng!", likes: 142, tags: ["#ICU", "#TrucDem"] },
+    { id: 2, author: "Em sinh viên", content: "Lần đầu tiêm run tay, bệnh nhân không mắng mà còn động viên: 'Cô cứ tiêm đi, tôi chịu đau giỏi lắm'. Ấm lòng quá mọi người ơi.", likes: 89, tags: ["#SinhVien", "#CamDong"] }
+  ]);
+  const [newConfession, setNewConfession] = useState('');
+
+  // --- LOGIC ---
+  const handleQuiz = (qid, type) => {
+    setQuizAnswers(prev => ({...prev, [qid]: type}));
+  };
+
+  const finishQuiz = () => {
+    const counts = {};
+    Object.values(quizAnswers).forEach(x => counts[x] = (counts[x] || 0) + 1);
+    let top = 'NOI_KHOA';
+    let maxVal = 0;
+    for (const [key, val] of Object.entries(counts)) {
+        if(val > maxVal) {
+            maxVal = val;
+            top = key;
+        }
+    }
+    setQuizResult(SPECIALTIES[top] || SPECIALTIES['NOI_KHOA']);
+  };
+
+  const resetQuiz = () => {
+    setQuizAnswers({});
+    setQuizResult(null);
+  }
+
+  const handleAdvisor = () => {
+    setAdvisorLoading(true);
+    setTimeout(() => {
+      const key = `${advisorData.level}_${advisorData.goal}`;
+      const res = ADVISOR_LOGIC[key] || ADVISOR_LOGIC['default'];
+      setAdvisorResult(res);
+      setAdvisorLoading(false);
+      setScenarioAnswer(null);
+    }, 1500);
+  };
+
+  const addConfession = () => {
+    if(!newConfession.trim()) return;
+    setConfessions([{id: Date.now(), author: "Ẩn danh", content: newConfession, likes: 0, tags: ["#Moi"] }, ...confessions]);
+    setNewConfession('');
+  };
+
+  // --- RENDERS ---
+
+  const renderHome = () => (
+    <div className="max-w-7xl mx-auto px-4 py-12 space-y-24 animate-fade-in-up">
+      {/* HERO SECTION */}
+      <section className="relative flex flex-col md:flex-row items-center gap-12">
+        <div className="w-full md:w-1/2 space-y-8">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sky-50 text-sky-700 font-bold text-xs uppercase tracking-wider mb-6 border border-sky-100">
+               <Sparkles size={14}/> Nền tảng hướng nghiệp Y khoa số 1
+            </div>
+            
+            <h1 className="text-5xl md:text-6xl font-extrabold text-slate-800 leading-tight">
+              Phát triển sự nghiệp <span className="text-sky-600">Điều Dưỡng</span> <br/>
+              Chuyên nghiệp
+            </h1>
+            
+            <p className="text-lg text-slate-500 leading-relaxed max-w-lg">
+              Định hướng lộ trình thăng tiến, khám phá chuyên khoa phù hợp và kết nối với cộng đồng y tế. Dữ liệu chuẩn hóa theo tiêu chuẩn bệnh viện quốc tế.
+            </p>
+
+            <div className="flex flex-wrap gap-4">
+              <button onClick={() => setActiveTab('map')} className="px-8 py-4 bg-sky-600 text-white rounded-xl font-bold text-lg hover:bg-sky-700 hover:shadow-lg hover:shadow-sky-200 transition-all flex items-center gap-2">
+                 <Map size={20}/> Khám phá Lộ trình
+              </button>
+              
+              <button onClick={() => setActiveTab('quiz')} className="px-8 py-4 bg-white text-slate-700 border border-slate-200 rounded-xl font-bold text-lg hover:border-sky-300 hover:text-sky-600 transition-all flex items-center gap-2">
+                <Target size={20}/> Trắc nghiệm Tính cách
+              </button>
+            </div>
+            
+            <div className="flex items-center gap-8 pt-8 border-t border-slate-100">
+                <div>
+                    <h4 className="text-3xl font-bold text-slate-800">5+</h4>
+                    <p className="text-sm text-slate-400 font-medium">Cấp bậc thăng tiến</p>
+                </div>
+                <div>
+                    <h4 className="text-3xl font-bold text-slate-800">8+</h4>
+                    <p className="text-sm text-slate-400 font-medium">Chuyên khoa sâu</p>
+                </div>
+                <div>
+                    <h4 className="text-3xl font-bold text-slate-800">10k+</h4>
+                    <p className="text-sm text-slate-400 font-medium">Thành viên</p>
+                </div>
+            </div>
+        </div>
+
+        <div className="w-full md:w-1/2 relative">
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
+                <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&q=80&w=1200" alt="Hospital Team" className="w-full h-auto object-cover"/>
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
+                <div className="absolute bottom-6 left-6 right-6 text-white">
+                    <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-full border-2 border-white overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=200" className="w-full h-full object-cover"/>
+                        </div>
+                        <div>
+                            <p className="font-bold text-sm">BS. Nguyễn Văn A</p>
+                            <p className="text-xs opacity-80">Cố vấn chuyên môn</p>
+                        </div>
+                    </div>
+                    <div className="bg-white/20 backdrop-blur-md p-4 rounded-xl border border-white/20">
+                        <p className="text-sm italic">"Điều dưỡng là trái tim của hệ thống y tế. Sự chuyên nghiệp của các bạn quyết định 70% sự hài lòng của người bệnh."</p>
+                    </div>
+                </div>
+            </div>
+            {/* Decorative dots */}
+            <div className="absolute -top-6 -right-6 w-24 h-24 bg-dots-pattern opacity-20"></div>
+        </div>
+      </section>
+
+      {/* FEATURE CARDS with IMAGES */}
+      <section>
+        <div className="flex items-end justify-between mb-8">
+           <div>
+              <h2 className="text-3xl font-bold text-slate-800">Công cụ hỗ trợ</h2>
+              <p className="text-slate-500">Mọi thứ bạn cần để phát triển bền vững</p>
+           </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+           {/* Card 1 */}
+           <div className="group relative rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all h-80 cursor-pointer" onClick={() => setActiveTab('map')}>
+              <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=800" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+              <div className="absolute inset-0 bg-slate-900/70 group-hover:bg-slate-900/60 transition-colors"></div>
+              <div className="absolute bottom-0 p-6 w-full">
+                  <div className="w-12 h-12 bg-sky-500 rounded-xl flex items-center justify-center text-white mb-4 shadow-lg"><Map size={24}/></div>
+                  <h3 className="text-xl font-bold text-white mb-2">Bản đồ Sự nghiệp</h3>
+                  <p className="text-slate-300 text-sm">Chi tiết lộ trình thăng tiến, yêu cầu chứng chỉ và mức lương.</p>
+              </div>
+           </div>
+
+           {/* Card 2 */}
+           <div className="group relative rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all h-80 cursor-pointer" onClick={() => setActiveTab('smart_advisor')}>
+              <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=800" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+              <div className="absolute inset-0 bg-indigo-900/70 group-hover:bg-indigo-900/60 transition-colors"></div>
+              <div className="absolute bottom-0 p-6 w-full">
+                  <div className="w-12 h-12 bg-indigo-500 rounded-xl flex items-center justify-center text-white mb-4 shadow-lg"><Brain size={24}/></div>
+                  <h3 className="text-xl font-bold text-white mb-2">Smart AI Advisor</h3>
+                  <p className="text-indigo-200 text-sm">Trí tuệ nhân tạo phân tích và đưa ra lời khuyên cá nhân hóa.</p>
+              </div>
+           </div>
+
+           {/* Card 3 */}
+           <div className="group relative rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all h-80 cursor-pointer" onClick={() => setActiveTab('quiz')}>
+              <img src="https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?auto=format&fit=crop&q=80&w=800" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
+              <div className="absolute inset-0 bg-teal-900/70 group-hover:bg-teal-900/60 transition-colors"></div>
+              <div className="absolute bottom-0 p-6 w-full">
+                  <div className="w-12 h-12 bg-teal-500 rounded-xl flex items-center justify-center text-white mb-4 shadow-lg"><Target size={24}/></div>
+                  <h3 className="text-xl font-bold text-white mb-2">Trắc nghiệm Chuyên khoa</h3>
+                  <p className="text-teal-200 text-sm">Tìm ra chuyên khoa phù hợp nhất với tính cách của bạn.</p>
+              </div>
+           </div>
+        </div>
+      </section>
+    </div>
+  );
+
+  const renderMap = () => (
+    <div className="max-w-6xl mx-auto px-4 py-12 animate-fade-in-up">
+      <div className="text-center mb-16">
+        <h2 className="text-4xl font-bold text-slate-800 mb-4">Lộ Trình Thăng Tiến</h2>
+        <p className="text-slate-500 max-w-2xl mx-auto">Chặng đường từ những bước chân đầu tiên đến đỉnh cao nghề nghiệp. Chạm vào từng mốc để xem chi tiết.</p>
+      </div>
+
+      <div className="relative">
+        {/* Connecting Line (Desktop) */}
+        <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-200 transform -translate-x-1/2 z-0"></div>
+
+        <div className="space-y-12 md:space-y-24 relative z-10">
+          {CAREER_STAGES.map((stage, idx) => {
+            const isLeft = idx % 2 === 0;
+            const Icon = stage.icon;
+            return (
+              <div key={idx} className={`flex flex-col md:flex-row items-center ${isLeft ? '' : 'md:flex-row-reverse'} gap-8 md:gap-0`}>
+                 {/* Content Card */}
+                 <div className={`w-full md:w-1/2 ${isLeft ? 'md:pr-16 md:text-right' : 'md:pl-16 md:text-left'} group`}>
+                    <div 
+                      onClick={() => setSelectedStage(stage)}
+                      className={`relative bg-white p-6 md:p-8 rounded-2xl shadow-md border border-slate-100 hover:shadow-xl hover:border-sky-200 transition-all duration-300 cursor-pointer overflow-hidden
+                        ${selectedStage?.id === stage.id ? 'ring-2 ring-sky-500 scale-105' : 'hover:-translate-y-2'}
+                      `}
+                    >
+                      <div className={`flex items-center gap-4 mb-4 ${isLeft ? 'md:flex-row-reverse' : 'md:flex-row'}`}>
+                         <div className={`w-14 h-14 rounded-full flex items-center justify-center bg-slate-50 text-sky-600 border border-slate-100 shadow-sm`}>
+                            <Icon size={28}/>
+                         </div>
+                         <div className="flex-1">
+                            <h3 className="text-xl font-bold text-slate-800">{stage.role}</h3>
+                            <span className="text-sm font-semibold text-sky-600 uppercase tracking-wide">{stage.title}</span>
+                         </div>
+                      </div>
+
+                      <p className="text-slate-600 mb-4 text-sm leading-relaxed">{stage.description}</p>
+                      
+                      <div className={`flex items-center gap-3 text-xs font-bold text-slate-500 ${isLeft ? 'md:justify-end' : ''}`}>
+                         <span className="flex items-center gap-1 bg-slate-100 px-3 py-1.5 rounded-full"><Clock size={14} className="text-slate-400"/> {stage.practiceDuration}</span>
+                         <span className="flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-100 px-3 py-1.5 rounded-full"><DollarSign size={14}/> {stage.salary}</span>
+                      </div>
+                    </div>
+                 </div>
+
+                 {/* Center Node */}
+                 <div className={`absolute left-4 md:left-1/2 md:transform md:-translate-x-1/2 w-4 h-4 rounded-full border-4 z-10 
+                    ${selectedStage?.id === stage.id ? 'bg-white border-sky-500 shadow-[0_0_0_4px_rgba(14,165,233,0.3)]' : 'bg-slate-200 border-white'}
+                 `}></div>
+                 
+                 {/* Spacer for Flex */}
+                 <div className="hidden md:block md:w-1/2"></div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Detail Modal */}
+      {selectedStage && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+           <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" onClick={() => setSelectedStage(null)}></div>
+           <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto relative shadow-2xl animate-in fade-in zoom-in duration-300 flex flex-col md:flex-row overflow-hidden">
+              <button className="absolute top-4 right-4 p-2 bg-black/20 text-white hover:bg-black/40 rounded-full z-20 backdrop-blur-md" onClick={() => setSelectedStage(null)}><X size={20}/></button>
+              
+              {/* Image Side */}
+              <div className="w-full md:w-2/5 relative min-h-[200px] md:min-h-full">
+                  <img src={selectedStage.image} className="absolute inset-0 w-full h-full object-cover"/>
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent"></div>
+                  <div className="absolute bottom-6 left-6 right-6 text-white">
+                     <div className="w-12 h-12 bg-sky-500/20 backdrop-blur-md border border-sky-400/30 rounded-xl flex items-center justify-center mb-3">
+                         <selectedStage.icon size={24} className="text-sky-300"/>
+                     </div>
+                     <h2 className="text-2xl font-bold mb-1">{selectedStage.role}</h2>
+                     <p className="text-sky-200 font-medium text-sm">{selectedStage.title}</p>
+                  </div>
+              </div>
+
+              {/* Content Side */}
+              <div className="w-full md:w-3/5 p-8 bg-white overflow-y-auto">
+                 <div className="space-y-8">
+                    <div>
+                       <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Thực tế công việc</h4>
+                       <div className="p-4 bg-rose-50 border-l-4 border-rose-500 rounded-r-lg">
+                           <p className="text-slate-700 text-sm leading-relaxed"><Activity size={16} className="inline text-rose-500 mr-2"/> {selectedStage.content.reality}</p>
+                       </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                           <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Kỹ năng cốt lõi</h4>
+                           <ul className="space-y-2">
+                              {selectedStage.content.skills.map((s,i) => (
+                                 <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
+                                    <Check size={16} className="text-teal-500 mt-0.5 shrink-0"/> {s}
+                                 </li>
+                              ))}
+                           </ul>
+                        </div>
+                        <div>
+                           <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Chứng chỉ cần có</h4>
+                           <ul className="space-y-2">
+                              {selectedStage.content.certs.map((c,i) => (
+                                 <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></div> {c}
+                                 </li>
+                              ))}
+                           </ul>
+                        </div>
+                    </div>
+
+                    <div>
+                       <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Lời khuyên từ Mentor</h4>
+                       <div className="p-5 bg-amber-50 rounded-xl border border-amber-100 relative">
+                           <Quote size={20} className="text-amber-300 absolute top-2 left-2"/>
+                           <p className="text-slate-600 text-sm italic relative z-10 pl-4">"{selectedStage.content.advice}"</p>
+                       </div>
+                    </div>
+                 </div>
+              </div>
+           </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderSmartAdvisor = () => (
+    <div className="max-w-6xl mx-auto px-4 py-12 animate-fade-in-up">
+      <div className="grid md:grid-cols-12 gap-8">
+         {/* Left Panel: Inputs */}
+         <div className="md:col-span-4 space-y-6">
+            <GlassCard className="h-full border-t-4 border-t-indigo-500">
+               <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                  <Brain className="text-indigo-500"/> Thiết lập hồ sơ
+               </h3>
+               
+               {['level', 'goal', 'strength'].map((field, idx) => {
+                  const options = ADVISOR_OPTIONS[field + 's'];
+                  const icons = { level: GraduationCap, goal: Map, strength: Zap };
+                  const labels = { level: "Trình độ hiện tại", goal: "Mục tiêu 3 năm", strength: "Thế mạnh lớn nhất" };
+                  const Icon = icons[field];
+                  
+                  return (
+                    <div key={idx} className="mb-4">
+                       <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">{labels[field]}</label>
+                       <div className="relative group">
+                          <Icon className="absolute left-3 top-3.5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" size={18}/>
+                          <select 
+                            value={advisorData[field]}
+                            onChange={(e) => setAdvisorData({...advisorData, [field]: e.target.value})}
+                            className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all appearance-none text-slate-700 font-medium cursor-pointer"
+                          >
+                             <option value="">-- Chọn --</option>
+                             {options.map(opt => <option key={opt.id} value={opt.id}>{opt.label}</option>)}
+                          </select>
+                       </div>
+                    </div>
+                  )
+               })}
+
+               <button 
+                  onClick={handleAdvisor}
+                  disabled={advisorLoading || !advisorData.level || !advisorData.goal || !advisorData.strength}
+                  className="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+               >
+                  {advisorLoading ? <RefreshCw className="animate-spin"/> : <Sparkles/>} Phân Tích AI
+               </button>
+            </GlassCard>
+         </div>
+
+         {/* Right Panel: Output */}
+         <div className="md:col-span-8">
+            {advisorResult ? (
+               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-5 duration-500">
+                  {/* Advice Card */}
+                  <div className="bg-slate-900 text-white p-8 rounded-2xl shadow-2xl relative overflow-hidden">
+                     <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full mix-blend-overlay filter blur-3xl opacity-20"></div>
+                     <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-500 rounded-full mix-blend-overlay filter blur-3xl opacity-20"></div>
+                     <h3 className="text-2xl font-bold mb-4 flex items-center gap-3 relative z-10"><Lightbulb className="text-yellow-400"/> Lời khuyên Chiến lược</h3>
+                     <p className="text-lg text-slate-200 leading-relaxed italic border-l-4 border-yellow-400 pl-4 relative z-10">"{advisorResult.advice}"</p>
+                  </div>
+
+                  {/* Scenario Interactive */}
+                  <GlassCard className="border-l-4 border-l-teal-500">
+                     <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2 text-lg">
+                        <Activity className="text-teal-500"/> Tình huống Lâm sàng
+                     </h3>
+                     <div className="bg-slate-50 p-5 rounded-lg mb-6 text-slate-700 font-medium border border-slate-100">
+                        {advisorResult.scenario}
+                     </div>
+                     <div className="space-y-3">
+                        {advisorResult.scenarioOptions.map((opt, idx) => (
+                           <button
+                              key={idx}
+                              onClick={() => setScenarioAnswer(idx)}
+                              disabled={scenarioAnswer !== null}
+                              className={`w-full text-left p-4 rounded-lg transition-all font-medium border flex items-center justify-between
+                                 ${scenarioAnswer === idx 
+                                    ? (idx === advisorResult.scenarioCorrect ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-rose-50 border-rose-500 text-rose-800')
+                                    : 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md'}
+                              `}
+                           >
+                              {opt}
+                              {scenarioAnswer === idx && idx === advisorResult.scenarioCorrect && <CheckCircle size={20} className="text-emerald-500"/>}
+                              {scenarioAnswer === idx && idx !== advisorResult.scenarioCorrect && <Info size={20} className="text-rose-500"/>}
+                           </button>
+                        ))}
+                     </div>
+                     {scenarioAnswer !== null && (
+                        <div className="mt-6 p-4 bg-indigo-50 text-indigo-900 rounded-lg text-sm border border-indigo-100 animate-in fade-in flex gap-3">
+                           <Info className="shrink-0 text-indigo-500"/>
+                           <div><strong>Góc nhìn chuyên gia:</strong> {advisorResult.scenarioExplain}</div>
+                        </div>
+                     )}
+                  </GlassCard>
+               </div>
+            ) : (
+               <div className="h-full flex flex-col items-center justify-center text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl min-h-[400px] bg-slate-50/50">
+                  <Brain size={64} className="mb-4 opacity-20"/>
+                  <p>Vui lòng chọn thông tin để AI bắt đầu phân tích...</p>
+               </div>
+            )}
+         </div>
+      </div>
+    </div>
+  );
+
+  const renderQuiz = () => (
+    <div className="max-w-4xl mx-auto px-4 py-12 animate-fade-in-up">
+        {!quizResult ? (
+            <div className="space-y-8">
+                <div className="text-center mb-10">
+                    <h2 className="text-3xl font-bold text-slate-800">Trắc nghiệm Tính cách</h2>
+                    <p className="text-slate-500">Khám phá chuyên khoa phù hợp nhất với "chất" riêng của bạn</p>
+                </div>
+                
+                {QUIZ_DATA.map((q, qIdx) => (
+                    <GlassCard key={q.id} className="mb-6">
+                        <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-3">
+                            <span className="bg-slate-800 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">{qIdx + 1}</span> 
+                            {q.question}
+                        </h3>
+                        <div className="grid md:grid-cols-2 gap-4">
+                            {q.options.map((opt, oIdx) => (
+                                <button
+                                    key={oIdx}
+                                    onClick={() => handleQuiz(q.id, opt.type)}
+                                    className={`p-4 rounded-xl border text-left transition-all text-sm font-medium
+                                        ${quizAnswers[q.id] === opt.type 
+                                            ? 'bg-sky-50 border-sky-500 text-sky-800 ring-1 ring-sky-500' 
+                                            : 'bg-white border-slate-200 hover:border-sky-300 text-slate-600'}
+                                    `}
+                                >
+                                    {opt.text}
+                                </button>
+                            ))}
+                        </div>
+                    </GlassCard>
+                ))}
+
+                <div className="flex justify-center pt-8">
+                    <button 
+                        onClick={finishQuiz}
+                        disabled={Object.keys(quizAnswers).length < QUIZ_DATA.length}
+                        className="px-12 py-4 bg-slate-800 text-white font-bold rounded-xl shadow-xl hover:bg-slate-900 hover:shadow-2xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        Xem Kết Quả
+                    </button>
+                </div>
+            </div>
+        ) : (
+            <div className="animate-in fade-in zoom-in duration-500">
+                 <button onClick={resetQuiz} className="mb-6 flex items-center gap-2 text-slate-500 hover:text-slate-800 transition-colors font-medium"><ChevronRight className="rotate-180"/> Làm lại trắc nghiệm</button>
+                 
+                 <div className="rounded-2xl overflow-hidden shadow-2xl bg-white border border-slate-100">
+                    {/* Header Image */}
+                    <div className="h-64 relative">
+                        <img src={quizResult.image} className="w-full h-full object-cover"/>
+                        <div className="absolute inset-0 bg-slate-900/60"></div>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-6 text-center">
+                            <div className={`p-4 rounded-full bg-white/10 backdrop-blur-md mb-4 border border-white/20`}>
+                                <quizResult.icon size={48} className="text-white"/>
+                            </div>
+                            <h2 className="text-4xl font-bold mb-2">{quizResult.title}</h2>
+                            <p className="text-lg opacity-90 italic">"{quizResult.tagline}"</p>
+                        </div>
+                    </div>
+
+                    <div className="p-10 space-y-8">
+                        <div>
+                            <h3 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <Info size={20} className="text-sky-500"/> Mô tả công việc
+                            </h3>
+                            <p className="text-slate-600 leading-relaxed bg-slate-50 p-6 rounded-xl border border-slate-100">{quizResult.desc}</p>
+                        </div>
+                        
+                        <div className="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <h3 className="font-bold text-slate-800 mb-4">Tố chất phù hợp</h3>
+                                <div className="flex flex-wrap gap-2">
+                                    {quizResult.traits.map(t => <span key={t} className="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-sm font-medium">{t}</span>)}
+                                </div>
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-slate-800 mb-4">Lộ trình đề xuất</h3>
+                                <div className="flex flex-col gap-3">
+                                    {quizResult.path.map((p, i) => (
+                                        <div key={p} className="flex items-center gap-3 text-sm text-slate-600">
+                                            <div className="w-6 h-6 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-xs">{i+1}</div>
+                                            {p}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-6 bg-emerald-50 rounded-xl flex items-center justify-between border border-emerald-100">
+                            <div>
+                                <span className="block text-xs text-emerald-600 font-bold uppercase tracking-wider mb-1">Mức lương trung bình</span>
+                                <span className="text-3xl font-bold text-emerald-700">{quizResult.salaryRange}</span>
+                            </div>
+                            <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
+                                <DollarSign size={24} className="text-emerald-600"/>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+        )}
+    </div>
+  );
+
+  const renderConfessions = () => (
+    <div className="max-w-4xl mx-auto px-4 py-12 animate-fade-in-up">
+        <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-slate-800">Góc Tâm Sự</h2>
+            <p className="text-slate-500">Nơi chia sẻ những khoảnh khắc vui buồn trong nghề</p>
+        </div>
+
+        <GlassCard className="mb-8 border-t-4 border-t-pink-500">
+            <div className="flex gap-4">
+                <div className="hidden md:flex flex-col items-center">
+                    <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center">
+                        <MessageCircle size={20} className="text-slate-400"/>
+                    </div>
+                </div>
+                <div className="flex-1">
+                    <textarea 
+                        className="w-full p-4 bg-slate-50 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 transition-all resize-none h-32 text-slate-700"
+                        placeholder="Hôm nay ca trực của bạn thế nào? Hãy chia sẻ ẩn danh nhé..."
+                        value={newConfession}
+                        onChange={(e) => setNewConfession(e.target.value)}
+                    ></textarea>
+                    <div className="flex justify-between items-center mt-3">
+                        <span className="text-xs text-slate-400 font-medium flex items-center gap-1"><Shield size={12}/> Danh tính được bảo mật hoàn toàn</span>
+                        <button 
+                            onClick={addConfession}
+                            className="bg-pink-500 hover:bg-pink-600 text-white px-6 py-2 rounded-lg font-bold transition-colors flex items-center gap-2"
+                        >
+                            <Send size={16}/> Gửi Tâm Sự
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </GlassCard>
+
+        <div className="space-y-6">
+            {confessions.map(c => (
+                <div key={c.id} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-all">
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm">
+                                {c.author[0]}
+                            </div>
+                            <div>
+                                <h4 className="font-bold text-slate-800">{c.author}</h4>
+                                <span className="text-xs text-slate-400">Vừa xong</span>
+                            </div>
+                        </div>
+                        <button className="text-slate-300 hover:text-pink-500 transition-colors"><Heart size={20}/></button>
+                    </div>
+                    <p className="text-slate-600 leading-relaxed whitespace-pre-line mb-4 font-medium">{c.content}</p>
+                    <div className="flex gap-2">
+                        {c.tags.map(tag => (
+                            <span key={tag} className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-md">{tag}</span>
+                        ))}
+                    </div>
+                    <div className="mt-4 pt-4 border-t border-slate-50 flex gap-6 text-sm text-slate-500 font-medium">
+                        <span className="flex items-center gap-1 hover:text-pink-500 cursor-pointer transition-colors"><ThumbsUp size={16}/> {c.likes}</span>
+                        <span className="flex items-center gap-1 hover:text-indigo-500 cursor-pointer transition-colors"><MessageSquare size={16}/> Bình luận</span>
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+  );
+
+  return (
+    <div className={`min-h-screen text-slate-800 font-sans selection:bg-sky-200 selection:text-sky-900`} style={{backgroundColor: THEME.bg}}>
+      <BackgroundPattern />
+      
+      {/* HEADER */}
+      <header className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b border-slate-200/60 z-40 h-16 md:h-20 flex items-center">
+        <div className="max-w-7xl mx-auto px-4 w-full flex justify-between items-center">
+          <div 
+             className="flex items-center gap-3 cursor-pointer group" 
+             onClick={() => setActiveTab('home')}
+          >
+            <div className="bg-sky-500 p-2 rounded-lg text-white shadow-md group-hover:bg-sky-600 transition-colors">
+                <Heart size={24} fill="white" />
+            </div>
+            <span className="font-bold text-xl tracking-tight hidden md:block text-slate-800">
+              Nurse<span className="text-sky-600">Career</span><span className="text-xs align-top text-slate-400 font-extrabold ml-1 border border-slate-300 rounded px-1">PRO</span>
+            </span>
+          </div>
+
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex gap-1 bg-slate-100/50 p-1 rounded-xl border border-slate-200">
+            {[
+              { id: 'home', label: 'Trang chủ', icon: Home },
+              { id: 'map', label: 'Lộ trình', icon: MapPin },
+              { id: 'smart_advisor', label: 'Cố vấn AI', icon: Brain },
+              { id: 'quiz', label: 'Trắc nghiệm', icon: Target },
+              { id: 'confessions', label: 'Cộng đồng', icon: Users },
+            ].map(item => (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2
+                  ${activeTab === item.id 
+                    ? 'bg-white text-sky-700 shadow-sm' 
+                    : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/50'}
+                `}
+              >
+                <item.icon size={16}/> {item.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Mobile Menu Toggle */}
+          <button className="md:hidden p-2 text-slate-600" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+             {mobileMenuOpen ? <X/> : <Menu/>}
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Nav Overlay */}
+      {mobileMenuOpen && (
+         <div className="fixed inset-0 z-30 bg-white pt-24 px-6 space-y-2 md:hidden animate-in fade-in slide-in-from-top-10">
+            {[
+              { id: 'home', label: 'Trang chủ', icon: Home },
+              { id: 'map', label: 'Lộ trình phát triển', icon: MapPin },
+              { id: 'smart_advisor', label: 'AI Cố vấn sự nghiệp', icon: Brain },
+              { id: 'quiz', label: 'Trắc nghiệm tính cách', icon: Target },
+              { id: 'confessions', label: 'Góc tâm sự', icon: MessageCircle },
+            ].map(item => (
+               <button
+                  key={item.id}
+                  onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }}
+                  className={`w-full text-left p-4 rounded-xl text-lg font-bold flex items-center gap-4 transition-colors
+                     ${activeTab === item.id ? 'bg-sky-50 text-sky-700' : 'text-slate-600 border border-slate-100 hover:bg-slate-50'}
+                  `}
+               >
+                  <item.icon/> {item.label}
+               </button>
+            ))}
+         </div>
+      )}
+
+      {/* MAIN CONTENT */}
+      <main className="pt-24 md:pt-32 pb-20 min-h-screen">
+        {activeTab === 'home' && renderHome()}
+        {activeTab === 'map' && renderMap()}
+        {activeTab === 'smart_advisor' && renderSmartAdvisor()}
+        {activeTab === 'quiz' && renderQuiz()}
+        {activeTab === 'confessions' && renderConfessions()}
+      </main>
+
+      {/* Footer Simple */}
+      <footer className="py-12 text-center text-slate-400 text-sm border-t border-slate-200 bg-white">
+         <div className="flex justify-center items-center gap-2 mb-4">
+             <Heart size={16} className="text-rose-400" fill="currentColor"/>
+         </div>
+         <p>© 2024 Nursing Career Pro. Dành tặng những chiến binh áo trắng.</p>
+      </footer>
+    </div>
+  );
+}
